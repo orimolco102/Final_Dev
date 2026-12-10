@@ -1,0 +1,19 @@
+{
+  "name": "final-dev-app",
+  "version": "1.0.0",
+  "description": "Minimal Express + Mongoose app for the Final_Dev project",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
