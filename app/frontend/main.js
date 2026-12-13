@@ -29,12 +29,39 @@ async function loadItems() {
       const li = document.createElement('li');
       li.textContent = item.name; // textContent avoids HTML injection
       list.appendChild(li);
+      const btn = document.createElement('button');
+      btn.textContent = 'Remove';
+      btn.addEventListener('click', () => removeItem(item._id));
+      li.appendChild(btn);
     }
     status.textContent = items.length === 0 ? 'No items yet.' : items.length + ' item(s)';
   } catch (err) {
     status.textContent = 'Failed to load items: ' + err.message;
   }
 }
+
+async function addItem(name) {
+  await fetch('/items', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  });
+  loadItems();  
+}
+
+async function removeItem(id) {
+  await fetch('/items/' + id, {
+    method: 'DELETE',
+  });
+  loadItems();
+}
+
+document.getElementById('add-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const input = document.getElementById('new-item');
+  addItem(input.value.trim());
+  input.value = '';
+});
 
 document.getElementById('refresh').addEventListener('click', () => {
   loadHealth();

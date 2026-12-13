@@ -5,7 +5,7 @@ FROM nginx:alpine
 ENV BACKEND_URL=http://backend:3000
 
 # 3. nginx fills in ${BACKEND_URL} from templates/ when the container starts
-COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 
 # 4. Static frontend files
 COPY index.html main.js style.css /usr/share/nginx/html/

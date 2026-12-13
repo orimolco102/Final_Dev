@@ -1,21 +1,13 @@
 services:
-  mongo:
-    image: mongo:7
-    healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
-      interval: 5s
-      retries: 10
-
   backend:
     build: ./backend
+    container_name: backend
     environment:
       MONGO_URI: ${MONGO_URI}
-    depends_on:
-      mongo:
-        condition: service_healthy
 
   frontend:
     build: ./frontend
+    container_name: frontend
     ports:
       - "80:80"
     depends_on:
