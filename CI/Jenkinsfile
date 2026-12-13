@@ -1,0 +1,109 @@
+// Jenkins pipeline: build -> smoke test -> push to Docker Hub
+//
+// Jenkins setup (once, in the Jenkins UI):
+//   1. Credentials -> "Username with password", ID: dockerhub-creds
+//      (Docker Hub user + an access token, not your real password)
+//   2. Credentials -> "Secret text", ID: mongo-uri  (the MongoDB connection string)
+//   3. Job -> Pipeline from SCM -> Script Path: CI/jenkinsfile
+//   4. The Jenkins agent needs docker + docker compose
+
+pipeline {
+    agent any
+
+    options {
+        timeout(time: 20, unit: 'MINUTES')   // never hang forever
+        disableConcurrentBuilds()            // fixed container names + port 80 can't run twice at once
+    }
+
+    environment {
+        DOCKERHUB_USER = 'orimolco'
+        BACKEND_IMAGE  = "${DOCKERHUB_USER}/final-dev-back"
+        FRONTEND_IMAGE = "${DOCKERHUB_USER}/final-dev-front"
+        // Separate compose project, so CI never touches your local "app" stack
+        COMPOSE_PROJECT_NAME = 'final-dev-ci'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+                script {
+                    // Unique tag per build, e.g. 12-a1b2c3d. docker-compose.yaml reads ${TAG}.
+                    def commit = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
+                    env.TAG = "${env.BUILD_NUMBER}-${commit}"
+                }
+                echo "Image tag: ${env.TAG}"
+            }
+        }
+
+        stage('Build images') {
+            steps {
+                dir('app') {
+                    sh 'docker compose build'
+                }
+            }
+        }
+
+        stage('Smoke test') {
+            steps {
+                withCredentials([string(credentialsId: 'mongo-uri', variable: 'MONGO_URI')]) {
+                    dir('app') {
+                        sh 'docker compose up -d'
+                        // Retry until the backend is connected (up to ~60s).
+                        // wget runs inside the frontend container, so it also tests the nginx -> backend proxy.
+                        // 127.0.0.1, not localhost: in the container localhost resolves to IPv6 (::1) and nginx listens on IPv4 only.
+                        sh '''
+                            for i in $(seq 1 30); do
+                                if docker exec final_frontend wget -qO- http://127.0.0.1/health; then
+                                    echo " -> backend is healthy"
+                                    break
+                                fi
+                                if [ "$i" = 30 ]; then
+                                    echo "Backend never became healthy"
+                                    exit 1
+                                fi
+                                sleep 2
+                            done
+                            docker exec final_frontend wget -qO- http://127.0.0.1/ > /dev/null
+                            docker exec final_frontend wget -qO- http://127.0.0.1/items > /dev/null
+                            echo "Smoke test passed"
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
+                                                  usernameVariable: 'DH_USER',
+                                                  passwordVariable: 'DH_TOKEN')]) {
+                    // Single quotes: the shell expands the secrets, so Groovy never puts them in the log
+                    sh 'echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin'
+                    sh 'docker push "$BACKEND_IMAGE:$TAG"'
+                    sh 'docker push "$FRONTEND_IMAGE:$TAG"'
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Pushed ${BACKEND_IMAGE}:${TAG} and ${FRONTEND_IMAGE}:${TAG}"
+        }
+        failure {
+            dir('app') {
+                // Show the containers' logs so you can see why it failed
+                sh 'MONGO_URI= docker compose logs --tail 50 || true'
+            }
+        }
+        // cleanup runs last, after success/failure, whatever happened
+        cleanup {
+            // Stop the test stack. MONGO_URI is not needed to stop it, an empty value avoids a warning.
+            dir('app') {
+                sh 'MONGO_URI= docker compose down --remove-orphans || true'
+            }
+            sh 'docker logout || true'
+        }
+    }
+}

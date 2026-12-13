@@ -1,14 +1,24 @@
 services:
   backend:
     build: ./backend
-    container_name: backend
+    image: orimolco/final-dev-back:${TAG:-v1}
+    container_name: final_backend
     environment:
       MONGO_URI: ${MONGO_URI}
+    networks:
+      - app-network
 
   frontend:
     build: ./frontend
-    container_name: frontend
+    image: orimolco/final-dev-front:${TAG:-v1}
+    container_name: final_frontend
+    networks:
+      - app-network
     ports:
       - "80:80"
     depends_on:
       - backend
+
+networks:
+  app-network:
+    driver: bridge
