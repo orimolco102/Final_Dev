@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
-
+const path = require('path');
 async function connectDB() {
-  const uri = process.env.MONGO_URI;
+  const uri = require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
   if (!uri) {
     throw new Error('MONGO_URI is not set. Add it to your .env file.');
   }
