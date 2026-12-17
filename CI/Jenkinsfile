@@ -85,6 +85,25 @@ pipeline {
                 }
             }
         }
+
+        // stage('Update k8s manifests') {
+        //     steps {
+        //         withCredentials([usernamePassword(credentialsId: 'github-creds',
+        //                                           usernameVariable: 'GH_USER',
+        //                                           passwordVariable: 'GH_TOKEN')]) {
+        //             sh '''
+
+        //                 # TODO 1: replace the tag in both Deployments with $TAG
+        //                 sed -i 's|$$BACKEND_IMAGE:.*|$$BACKEND_IMAGE:$TAG|g' deployment.yaml
+        //                 sed -i 's|$$FRONTEND_IMAGE:.*|$$FRONTEND_IMAGE:$TAG|g' deployment.yaml
+        //                 # TODO 2: set git user.name / user.email (Jenkins has none)
+        //                 # TODO 3: git add k8s/ and commit with a clear message
+        //                 # TODO 4: push to your branch using the token
+
+        //             '''
+        //         }
+        //     }
+        // }
     }
 
     post {

@@ -10,7 +10,7 @@
 
 בלי אינטגרציה רציפה כל אחד בונה ובודק ידנית, ודברים נשברים בלי שאף אחד שם לב, אינטגרציה רציפה מוודאת שכל שינוי נבדק באותה צורה!
 
-## הצינור (`jenkinsfile`)
+## הצינור (`Jenkinsfile`)
 
 | שלב | מה קורה |
 |------|---------|
@@ -24,7 +24,7 @@
 
 1. **Credentials** - "Username with password" עם ID `dockerhub-creds` (משתמש דוקר האב + טוקן גישה, לא הסיסמה)
 2. **Credentials** - "Secret text" עם ID `mongo-uri` (כתובת החיבור למונגו)
-3. **Job** - Pipeline from SCM, ה-Script Path הוא `CI/jenkinsfile` (j קטנה!)
+3. **Job** - Pipeline from SCM, ה-Script Path הוא `CI/Jenkinsfile` (J גדולה, ג'נקינס מבחין בין אותיות גדולות לקטנות!)
 4. **הרשאות דוקר** - המשתמש `jenkins` צריך להיות בקבוצה `docker`:
    ```bash
    sudo usermod -aG docker jenkins

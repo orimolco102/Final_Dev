@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: final-front-deployment
+  labels:
+    app: final-front-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: final-front-deployment
+  template:
+    metadata:
+      labels:
+        app: final-front-deployment
+    spec:
+      containers:
+        - name: final-front-deployment
+          image: orimolco/final-dev-front:v1
+          ports:
+            - containerPort: 80
+          env:
+            - name: BACKEND_URL
+              value: http://final-backend-service:3000

@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: final-backend-deployment
+  labels:
+    app: final-backend-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: final-backend-deployment
+  template:
+    metadata:
+      labels:
+        app: final-backend-deployment
+    spec:
+      containers:
+        - name: final-backend-deployment
+          image: orimolco/final-dev-back:v1
+          ports:
+            - containerPort: 3000
+          env:
+            - name: MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-secret
+                  key: MONGO_URI
+      
